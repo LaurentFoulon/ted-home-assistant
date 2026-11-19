@@ -56,6 +56,11 @@ Paramètres → Application mobile et accès à distance).
 Si vous videz ce champ, TED reste accessible depuis la barre latérale de Home
 Assistant, mais plus depuis le téléphone.
 
+Cette adresse directe affiche l'interface **en plein écran, sans la barre
+latérale ni l'en-tête de Home Assistant**. Utilisez l'adresse IP de la machine
+plutôt que `homeassistant.local` (ce nom peut se résoudre en IPv6, que le port
+ne sert pas). Depuis la barre latérale, TED propose ce lien dans un bandeau.
+
 Le second port, **5004/tcp** (vide par défaut), ne sert qu'à la **console
 d'entreprise** : plusieurs installations reliées par le réseau privé d'une
 entreprise (VPN), administrées depuis une console, sans Internet. Donnez-lui un

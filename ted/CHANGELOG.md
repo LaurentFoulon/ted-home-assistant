@@ -2,6 +2,136 @@
 
 Nouveautés détaillées de chaque version : <https://ted-energy.fr/evolutions>
 
+## 3.8.2
+
+- **Nouveaux connecteurs directs, sans Home Assistant (expérimentaux).** Quatre marques se relient maintenant en **Modbus TCP** sur le réseau
+  local : **Marstek Venus** (A, D, E), **Victron** (boîtier GX : Cerbo, Venus), **Sungrow SHx** (RS / RT) et **Sigenergy SigenStor** ; le
+  **dongle Sessy** se relie par son API locale (publiée par Sessy). Ils se trouvent dans Paramètres › Système › Connecteurs d'appareils : on
+  ajoute l'appareil par son adresse IP (numéros d'unité Modbus à renseigner pour Victron), TedEnergy lit les mesures toutes les 5 s et remplit la
+  fiche de l'onduleur. **Garde-fous** : la liaison commence en lecture seule ; TedEnergy ne prend la main de l'appareil (mode RS485 de Marstek,
+  « Forced mode » de Sungrow, « Remote EMS » de Sigenergy, stratégie « API » de Sessy) qu'à la première consigne, la borne à la puissance maximale du
+  modèle, la réécrit toutes les 20 s et **rend la main** (mode d'origine) quand la connexion est coupée, que l'appareil est retiré ou que TedEnergy
+  s'arrête ; un registre refusé par l'appareil est ignoré sans bloquer le reste. **Aucune de ces cartes de registres n'a été essayée sur un vrai
+  appareil par TedEnergy** (pas de matériel) : elles viennent de projets publics et de la documentation des fabricants ; Victron exige l'ESS en
+  mode « Contrôle externe » ; un seul client Modbus à la fois (fermez l'intégration Home Assistant de la marque).
+- **Remplissage proposé pour chaque marque (expérimental).** Dans la fiche d'un appareil, choisir l'appareil Home Assistant propose maintenant les
+  entités pour **toutes** les marques (d'après les noms habituels de leur intégration, puis les mots-clés généraux) ; un bandeau « Expérimental »
+  rappelle de **vérifier chaque champ** : le test confirme que l'entité se lit, pas que c'est la bonne.
+- **Bouton à presser après chaque consigne.** Nouveau champ facultatif de la fiche (SolaX : « remotecontrol_trigger ») : TedEnergy appuie sur le
+  bouton après chaque écriture de la consigne, y compris à 0 W ; un échec du bouton est journalisé sans faire échouer la consigne.
+- **Solakon ONE et GoodWe, deux nouveaux connecteurs directs (expérimentaux).** **Solakon ONE** (stockage de balcon) se relie en Modbus TCP (port 502) :
+  mesures, charge et décharge, avec la commande à distance de l'appareil activée à la première consigne (délai de sécurité, puis mode, puis puissance,
+  réécrite toutes les 20 s) et désactivée à l'arrêt ; décharge limitée à 800 W, charge à 1 200 W. **Plusieurs ONE en groupe (parallèle, triphasé) :
+  lecture seule** — commander un seul membre en bloque un autre (alarme 7181, visible seulement dans l'application Solakon) ; la case « groupe » de
+  l'ajout, et l'ajout d'un deuxième Solakon, passent l'appareil en lecture seule. Si le micrologiciel remet tout seul la commande à zéro (3 fois en
+  10 minutes), les consignes sont suspendues 10 minutes. **GoodWe ET / EH / BT / BH** (haute tension) se relie en Modbus TCP (port 502, module LAN) ou
+  en **Modbus-RTU sur UDP (port 8899, la plupart des modules Wi-Fi)** — TedEnergy essaie l'autre liaison si la première ne répond pas — et se pilote par
+  le **mode EMS** (registres 47511 / 47512, **non écrits en mémoire flash**) : les modes Eco et les horaires de l'application SolarGo ne sont jamais
+  modifiés ; le délai de sécurité de l'API est activé pour que l'onduleur reprenne sa régulation si TedEnergy disparaît ; mode d'origine rétabli à
+  l'arrêt. Réglages par appareil : cible de la consigne (Solakon : côté AC ou batterie ; GoodWe : batterie imposée ou solaire prioritaire).
+  **Aucune de ces cartes n'a été essayée sur un vrai appareil** (pas de matériel) : elles viennent des documents officiels (PDF Modbus Solakon
+  02/26, PDF « GoodWe Modbus Protocol Hybrid ») et des intégrations MIT de ces fabricants.
+- **Marques retirées de la liste, statuts mis à jour.** Enphase et Tesla Powerwall (aucune consigne de puissance, donc jamais pilotables ;
+  GoodWe y était aussi jusqu'au 17/11 : elle revient avec son connecteur)
+  et les fiches « cloud en lecture seule » (Fox ESS, Growatt, Solis, Deye, Huawei FusionSolar : une mesure toutes les 5 minutes) ne sont plus
+  proposées ; un onduleur déjà enregistré sous ces marques continue de fonctionner (« Autre marque »). **Indevolt et IsyPower** passent en « testé
+  et validé » (confirmés par des utilisateurs).
+- **Coupure d'Internet : TedEnergy reste utile, et le dit clairement.** (1) **La charge sur surplus n'est plus bloquée à tort** : quand des
+  onduleurs qui produisaient du solaire deviennent injoignables (les onduleurs qui n'ont que le cloud, par exemple), leur production ne se lit
+  plus et valait « 0 W » ; le garde-fou refusait alors de charger les batteries encore joignables alors que le réseau recevait de l'énergie.
+  Il est maintenant suspendu, de jour, tant qu'une source qui produisait récemment est injoignable (le tableau de bord l'indique). (2) **Un
+  message qui dit la vérité** : l'onduleur n'est plus « en échec Home Assistant » mais « Connexion cloud Zendure en échec : Internet semble
+  coupé » (ou API locale, ou MQTT local) ; un seul bandeau résume la panne (« 8 onduleurs sur 10, depuis 10:43 »). (3) **Bouton « Reconnecter
+  maintenant »** (bandeau, bouton ⚠ et menu ⋮ de l'onduleur) : relance tout de suite la liste des appareils et la liaison MQTT du connecteur, sans
+  attendre ; les nouveaux essais automatiques sont aussi plus rapprochés au début (10 s, 10 s, 20 s, 30 s, puis 1 min ; MQTT 5, 10, 20 s…).
+  (4) **Moins de bruit** : plus de consigne renvoyée toutes les 1,5 s à un appareil injoignable (attente de 2 à 15 s entre deux essais), journal
+  espacé (« Relance impossible » une fois puis un rappel toutes les 10 min ; refus du garde-fou rappelé toutes les 5 min).
+- **Maison 3D : un vrai ciel, la météo de l'heure et des arbres redessinés.** La vue « Maison » du tableau de bord montre maintenant le ciel
+  au-dessus du jardin : dégradé selon l'heure, nuages, étoiles, soleil et lune, éclairs. **Le ciel défile quand vous tournez la maison**, comme
+  un vrai horizon. La météo de l'heure agit sur la scène : pluie, neige, vent, brouillard, orage, lumière plus ou moins voilée, sol et toits
+  mouillés, neige sur le sol, les toits, les panneaux et les arbres. Deux cartes de verre en haut résument le temps (état, température, vent,
+  pluie) et le soleil (cadran, lever, coucher, ensoleillement). **Glissez la maison, à la souris ou au doigt : de gauche à droite pour la
+  tourner, de haut en bas pour l'incliner. La vue est mémorisée** et retrouvée à votre retour (bouton ↺ pour la rétablir). Les arbres sont
+  construits comme de vrais arbres (chêne, bouleau, peuplier, épicéa, pin parasol, arbustes, lisière au fond) avec leurs saisons : vert l'été,
+  teintes d'automne, branches nues l'hiver. Le halo lumineux des liaisons est remplacé par des traînées un peu plus épaisses. Les données
+  viennent de la prévision météo déjà utilisée (précipitations, neige et brouillard ajoutés à la requête) ; sans prévision, le ciel reste clair.
+
+- **Sondages de l'équipe : « Évolutions et sondages ».** La première rubrique de **Contribuer** s'appelle désormais *Évolutions et sondages*.
+  Quand l'équipe lance un sondage (priorité de développement, choix entre plusieurs marques…), une **barre** en haut de TedEnergy vous propose
+  d'y répondre ; le sondage apparaît en tête de la rubrique, avec une ou plusieurs questions à **choix unique ou multiples** (nombre de choix
+  limité par question). Une réponse par licence, modifiable ou retirable jusqu'à la clôture ; la case **Répondre anonymement** enregistre la
+  réponse sans pseudonyme, e-mail ni licence. Certains sondages offrent des jours de licence pour la participation. Fermer la barre ou répondre
+  la fait disparaître pour de bon (aucun rappel, aucun e-mail). Un sondage peut ne concerner que certains utilisateurs (type de licence, marque
+  d'onduleurs possédée, version). Sans sondage en cours ni sondage publié dans l'historique, la rubrique n'apparaît pas ; l'historique
+  (« Sondages précédents ») n'existe que si l'équipe a publié un sondage terminé, avec ses résultats et sa conclusion. Les textes sont en français
+  et en anglais (l'anglais est affiché pour les autres langues). Les sondages se créent dans TED admin › Sondages.
+
+- **Contribuer : proposer, voter, signaler un bug, et gagner des mois de licence offerts.** Nouvelle page **Contribuer** (barre du haut) reliée
+  aux évolutions de ted-energy.fr. Vous y votez pour les évolutions proposées, vous en proposez (TedEnergy cherche les demandes proches pendant
+  la saisie pour éviter les doublons) et vous **signalez un bug** : date ou période (14 jours au plus), description, impact, captures d'écran,
+  et ce que vous joignez (journaux, historique, onduleurs, configuration aux jetons masqués) avec la **taille de chaque partie** avant l'envoi ;
+  un pré-diagnostic local signale les causes connues (fiche d'onduleur incohérente, version plus récente disponible, erreurs dans les journaux).
+  Il faut un compte ted-energy.fr confirmé : la licence de l'installation identifie son titulaire, qui reçoit les récompenses. Votre
+  **pseudonyme** public est unique et modifiable (une fois tous les 30 jours) ; votre adresse e-mail n'est jamais affichée. Une évolution
+  livrée ou un bug confirmé et corrigé rapporte des **mois de licence offerts** (licence et durée choisies par l'équipe), à utiliser quand vous
+  voulez ou automatiquement à la fin de votre licence (interrupteur, espace client). Les pièces jointes ne sont lues que par l'équipe, jamais
+  partagées, et supprimées 12 mois après la clôture. Jamais utilisable à distance ni en démonstration.
+- **Documentation en ligne et page IA refondue.** La documentation officielle de TedEnergy est publique sur **ted-energy.fr/documentation**
+  (dix chapitres : démarrer, tableau de bord, appareils, régulation, tarifs et bilan, automatisations, Store, application Android, licence,
+  dépannage et glossaire ; en français et en anglais, à jour avec chaque version, avec un PDF à télécharger). **La page Aide de l'interface est
+  allégée** : l'explication des modes, de la répartition, des protections, la lecture du tableau de bord, le glossaire et les bonnes pratiques
+  y sont remplacés par un lien vers la documentation ; restent le démarrage rapide, le tuto « Utiliser les valeurs de TedEnergy dans
+  Home Assistant », le plein écran et la version.
+  La page **« Régler avec une IA » devient « Diagnostiquer avec une IA »** (Paramètres › Interface et aide) : le texte donné à l'IA
+  est plus court (résumé du logiciel et adresse de la documentation, plus de description détaillée du moteur) ; le résumé de vos journaux,
+  vos réglages et la liste de vos onduleurs restent inchangés. TedEnergy compte seulement combien de fois le texte est copié et le résumé
+  téléchargé (comptages anonymes joints aux statistiques de licence, jamais de contenu) pour savoir si la page vous sert.
+- **Interface en quatre langues : français, English, Español, Deutsch.** Le choix se fait dans **Paramètres › Apparence** (« Langue de
+  l'interface ») et à la première étape de l'assistant de démarrage ; **Automatique** suit la langue du navigateur (anglais si elle n'est
+  pas proposée). Les installations existantes restent en français tant que vous ne changez rien. Les menus, réglages, aides, messages et
+  bulles d'information sont traduits, ainsi que les nombres et les dates. Restent en français : le journal technique, les rapports PDF, les
+  notifications déjà enregistrées et quelques phrases composées de chiffres (traduites au mieux, parfois mêlées). Nouvelle route :
+  `GET /api/i18n/<langue>` (dictionnaire, lecture seule).
+- Au retour vers une version qui n'a que le français, l'interface repasse en français ; votre choix est conservé pour le retour.
+- **TedEnergy en plein écran depuis Home Assistant.** Quand l'interface est ouverte dans la barre latérale de Home Assistant, un bandeau
+  explique qu'on peut l'afficher **seule, sans la barre latérale ni l'en-tête de Home Assistant**, et donne l'adresse directe de l'application
+  (adresse IP de la machine et port du réseau local, calculés automatiquement : pas besoin de saisir quoi que ce soit). Si le port est fermé,
+  le bandeau indique comment l'ouvrir (Paramètres › Applications › TedEnergy › Configuration › Réseau) et rappelle le redémarrage qu'il
+  demande. Rien ne s'affiche en Docker, sur l'adresse directe elle-même, depuis Internet (Nabu Casa) ni en démo ; le bandeau se ferme
+  (« Compris ») et un rappel permanent figure dans l'Aide. Nouvelle route : `GET /api/fullscreen-link`.
+- **Préparation de la charge planifiée : historique, un tableau par créneau.** Dans la fenêtre de la fonctionnalité (Store), nouvel onglet
+  **Historique** : pour chaque charge planifiée, la simulation *sans préparation* et *avec préparation* faites au démarrage de la préparation,
+  la synthèse revue à l'heure du créneau et le **bilan réel** (réseau, maison, énergie envoyée aux batteries, réseau non utilisé, énergie stockée,
+  niveau final), avec un verdict indicatif (utile, sans effet mesurable, sans bénéfice, non déclenchée) et le détail par onduleur. Une synthèse
+  sur 30 jours donne l'écart moyen entre le prévu et le réel. Tout est en kWh. Nouvelle route : `GET /api/store/precondition/history`.
+- **Préparation de la charge planifiée : calcul refait d'après vos mesures des 12 et 13/11.**
+  - Le créneau est **simulé** (pas de 2 minutes) : une batterie lente (2400AC, SolarFlow) finit moins pleine que les autres, et quand les
+    petites batteries sont pleines le réseau reste **inutilisé** en fin de créneau. Ce réseau non utilisé (le « slack ») permet aux batteries qui
+    cèdent de se recharger : il remplace l'ancienne somme statique qui concluait à tort « puissance limitante » (13/11).
+  - Le **gain** est la différence entre deux simulations du créneau (avec et sans transfert), pertes comprises ; plancher abaissé à **0,2 kWh**
+    (réglage « Gain minimal », 0,3 kWh par défaut pour une nouvelle installation).
+  - Le **rendement apparent de chaque onduleur** (Diagnostic › Rendement) remplace le rendement unique de 0,92 dans la simulation dès 3 mesures.
+  - **Solaire des onduleurs qui cèdent** (interrupteur « solaire seulement » décoché) : le transfert compte leur solaire en plus de leur batterie
+    (puissance plus élevée, durée plus courte, une batterie déjà pleine cède son solaire sans rien perdre) ; le calcul est refait chaque minute, le
+    transfert ralentit ou s'arrête si le soleil baisse.
+  - **Consommation de la maison pendant le créneau** : nouveau réglage qui remplace « Part de la puissance souscrite » (la maison était comptée deux
+    fois). Par défaut : moyenne des 7 derniers jours aux mêmes heures que le créneau (bouton « Voir les jours ») ; case « Valeur fixe » possible.
+    Nouvelle route : `GET /api/store/precondition/home-load`.
+  - **Cadence** : le plan est recalculé toutes les 5 minutes, toutes les minutes dans les 40 minutes qui précèdent le créneau et pendant la
+    préparation, tout de suite après un changement de réglage, et une dernière fois à l'heure exacte du créneau (colonne « synthèse » de l'historique).
+  - **Une préparation en cours s'adapte** : à chaque recalcul, le solaire du moment des onduleurs qui cèdent, les niveaux réels, un onduleur
+    ajouté ou de retour (un onduleur en défaut temporaire — erreur 01, calibration, autre système — sort du plan puis y revient seul) et une
+    consommation de la maison plus élevée que la moyenne (la mesure des 30 dernières minutes l'emporte pendant la préparation, valeur
+    automatique seulement) changent la puissance du transfert et les onduleurs concernés.
+  - **Solaire prévu pendant le créneau** : le calcul ne comptait que le réseau. Le 14/11, 1,67 kWh de solaire ont rempli les batteries rapides
+    à la place du réseau : elles étaient pleines vers 16 h 30 et 1,69 kWh de réseau sont restés inutilisés, alors que la préparation jugeait
+    « inutile ». Le solaire prévu du créneau (prévision météo corrigée, 80 % retenus) s'ajoute maintenant au réseau dans le calcul (ligne
+    « Solaire prévu pendant le créneau » de la page, et dans l'historique). Cette prévision est relue toutes les 5 minutes seulement ; le plan
+    garde sa cadence (aucune requête réseau). Rejeu du 14/11 : gain de 0,7 à 1 kWh, préparation déclenchée.
+- **Diagnostic › Rendement.** Rendement apparent de chaque onduleur en charge et en décharge (énergie reçue et niveau de batterie gagné), mesuré
+  automatiquement au fil des charges, et moyenne de l'installation. Il dépend de la capacité déclarée des batteries. Nouvelle route :
+  `GET /api/efficiency`.
+
 ## 3.8.1
 
 - **« Où passe l'énergie » : un jour au choix ou une durée, aujourd'hui en direct.** Le diagramme se pilote comme
