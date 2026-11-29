@@ -2,6 +2,350 @@
 
 Nouveautés détaillées de chaque version : <https://ted-energy.fr/evolutions>
 
+## 3.8.3
+
+- **Ajouter un onduleur pas à pas, toutes marques.** Un assistant remplace le parcours en trois pages (connexion,
+  fiche d'appareil, puis page Onduleurs) : la marque et le modèle, la connexion conseillée pour cette marque (compte du
+  fabricant relié sur place, recherche sur le réseau ou adresse IP, appareils MQTT, Home Assistant), puis la fiche se
+  remplit et se teste toute seule, les batteries sont détectées et enregistrées, et le test de validation se déroule
+  dans la fenêtre : l'onduleur est activé s'il réussit. Ouvert par « Ajouter un onduleur » (page Onduleurs), le tableau
+  de bord vide, la fin du démarrage rapide et Paramètres › Appareils. La fiche complète reste disponible.
+- **Batteries détectées automatiquement.** À la création d'un appareil, et à l'ouverture de l'onglet Batteries d'un
+  appareil qui n'en a aucune, les batteries rattachées sont cherchées par ses connexions, sans bouton à cliquer.
+- **Interface allégée.** Messages d'état des onduleurs réduits à l'essentiel (l'état et depuis quand ; le détail en
+  infobulle) : un démarrage n'annonce plus l'erreur 01 d'avance. Sous-titres de page sur une ligne, descriptions des
+  réglages en une phrase (le détail reste dans le bouton « ? »), modes d'emploi des marques et explications du
+  Diagnostic repliés, aides des champs de la fiche d'appareil affichées pendant la saisie. L'étape Home Assistant du
+  démarrage rapide est présentée comme facultative.
+- **Niveau d'explication.** L'interface affiche par défaut des textes courts, sans les rappels de base (sous-titres
+  de page, introductions des rubriques, notes d'explication, illustrations « Comprendre » repliées) ; les
+  explications complètes restent dans les boutons « ? ». Le démarrage rapide demande « Connaissez-vous déjà les
+  HEMS ? » ; la case « J'ai une bonne expérience des HEMS » (Paramètres › Apparence) se décoche pour revoir les
+  explications détaillées. Textes périmés corrigés ; page Comparer : plus de rappel de licence permanent, une
+  erreur claire au clic si la licence manque.
+
+- **Onduleurs qui ne savent faire qu'un sens (charge seulement ou décharge seulement).** Certains appareils ne
+  peuvent que charger : le Zendure ACE 1500, par exemple, charge sa batterie par sa consigne mais ne restitue son
+  énergie que par ses prises de secours, jamais vers la maison. Dans la fiche de l'appareil, rubrique Commande, le
+  nouveau champ « Sens possibles » (charge et décharge / charge seulement / décharge seulement) le déclare ; avec deux
+  consignes, laisser l'une des deux vide limite aussi le sens. Il faut au moins une consigne pour un onduleur piloté.
+  Un onduleur qui charge seulement sert à la charge sur surplus solaire, à la charge planifiée et à la charge
+  optimisée (jamais comme régulant de décharge), et peut recevoir l'énergie de la préparation de la charge planifiée ;
+  il n'est jamais choisi pour décharger (ni par la répartition, ni comme onduleur toujours actif, ni pour la vente du
+  surplus ou l'écrêtage), son énergie ne compte plus dans l'autonomie ni dans l'énergie utilisable, et aucune alerte
+  « consigne non appliquée » ne se déclenche quand ses prises de secours vident la batterie. Il compte comme un
+  onduleur piloté pour la licence, ne peut pas être placé dans un cluster, mais peut l'être dans une zone électrique.
+  Le remplissage automatique Zendure le fait seul pour un ACE 1500 (sans consigne de décharge, consigne de charge
+  espacée de 30 s pour ménager sa mémoire). Pastille « Charge seulement » sur la page Onduleurs. L'inverse
+  (décharge seulement) est pris en charge de la même façon.
+
+- **Détection des batteries par les connexions de l'appareil.** Dans la fiche d'un appareil, onglet Batteries, les
+  boutons de détection suivent maintenant ses connexions, dans leur ordre : « Détecter dans Cloud Zendure », « … dans API
+  locale Zendure », « … dans MQTT local » ou « … dans Home Assistant ». Home Assistant n'est plus proposé à un appareil
+  relié seulement par le cloud ou l'API locale.
+- **Home Assistant n'est plus présenté comme obligatoire.** Revue générale de l'interface : onduleurs solaires,
+  équipements, compteur du réseau, messages d'erreur, liste de démarrage et accueil citent maintenant la vraie source
+  (Home Assistant, cloud, API locale ou MQTT). La liste de démarrage est cochée dès que le compteur donne des mesures,
+  même sans Home Assistant. Chemins des menus corrigés (« Paramètres › Connecteurs d'appareils », « Paramètres ›
+  Compteur électrique », « Paramètres › Communication avancée »).
+- **Connecteur Anker SOLIX (expérimental).** Les Solarbank Max AC, Solarbank Max, XE AC, XE et Solarbank 4 E5000 Pro se
+  relient directement, sans Home Assistant ni Internet, par le Modbus TCP local officiel d'Anker (à activer dans l'application :
+  appareil › réglages › « Three-Party Control Settings »). Paramètres › Connecteurs d'appareils › Anker SOLIX : mesures toutes
+  les 5 s, modèle reconnu par le numéro de série, charge et décharge commandées (mode « commande par un tiers ») et mode d'origine
+  rétabli à l'arrêt. Le compteur Smart Meter Gen 2 se relie en lecture seule et peut servir de compteur d'électricité. Registres
+  publiés par Anker, jamais essayés sur un appareil réel : vérifiez les valeurs puis lancez le test de validation. Les Solarbank 2
+  et 3 (sans Modbus) restent reliées par Home Assistant.
+- **Connecteur APsystems EZ1 (expérimental).** Les micro-onduleurs APsystems EZ1 (EZ1-M, EZ1-SPE, EZ1-LV, EZ1-H…) se relient
+  directement, sans Home Assistant ni Internet, par l'API locale publiée par APsystems (« Local Mode » à activer dans
+  l'application AP EasyPower) : Paramètres › Connecteurs d'appareils › APsystems. Production de chaque entrée toutes les 5 s,
+  alarmes, et un bouton crée la fiche d'onduleur solaire. La limite de puissance de sortie et la marche / arrêt deviennent des
+  valeurs réglables par une automatisation (limiter l'injection, par exemple) ; la valeur d'origine est remise à l'arrêt de la
+  liaison. La nuit, l'EZ1 s'éteint : sa production est comptée 0 W.
+- **Connecteur SolarEdge (expérimental).** Les onduleurs hybrides SolarEdge avec batterie (StorEdge, Home Battery) se relient
+  directement en Modbus TCP, sans Home Assistant ni Internet (Paramètres › Connecteurs d'appareils › SolarEdge, port 1502,
+  unité 1) : onduleur et compteur lus en SunSpec, batterie dans les registres SolarEdge, charge et décharge commandées en watts par
+  la commande à distance du stockage (réécrite toutes les 20 s ; autoconsommation normale rétablie quand TedEnergy rend la main).
+  « Storage Control Mode » doit être sur « Remote Control » : réglage gardé en mémoire par l'onduleur, que TedEnergy n'écrit
+  jamais de lui-même (une seule fois si vous l'autorisez dans les réglages de l'appareil). Nouvelle carte « SolarEdge » dans la
+  sonde Modbus ; remplissage automatique de la fiche SolarEdge.
+- **Compteur SolarEdge lu en SunSpec : signe corrigé.** Le compteur SolarEdge compte positivement l'électricité injectée : le
+  connecteur SunSpec l'affichait à l'envers (achat et injection inversés) ; il est maintenant remis dans le sens habituel.
+- **Connecteur Kostal (expérimental).** Les Kostal Plenticore avec batterie (G1, G2, G3) se relient directement en Modbus
+  TCP, sans Home Assistant ni Internet (Paramètres › Connecteurs d'appareils › Kostal, port 1502, unité 71) : mesures SunSpec
+  (batterie, solaire, onduleur, compteur) et charge / décharge commandées en watts par la consigne DC de la batterie, réécrite
+  toutes les 20 s. Il faut activer la « gestion externe de la batterie par Modbus » avec l'accès installateur ; si TedEnergy se
+  tait, l'onduleur reprend sa propre gestion à la fin de son délai de repli. Ordre des octets trouvé à l'ajout (modifiable dans
+  les réglages de l'appareil). Nouvelle fiche de marque « Kostal » (remplissage automatique) et carte « Kostal » dans la sonde
+  Modbus. Le connecteur SunSpec reste en lecture seule pour les Kostal.
+- **Connecteur Alpha ESS (expérimental).** Les Storion SMILE (SMILE5, B3, G3, T10…) se relient directement en Modbus TCP, sans
+  Home Assistant ni Internet (Paramètres › Connecteurs d'appareils › Alpha ESS, port 502, unité 85) : charge et décharge
+  commandées en watts par le « dispatch » de l'onduleur, jamais écrit en mémoire et valable 120 s (si TedEnergy se tait,
+  l'onduleur reprend seul son fonctionnement normal) ; rien à régler dans l'application. Nouvelle fiche de marque « Alpha ESS »
+  (remplissage automatique) et carte « Alpha ESS » dans la sonde Modbus.
+- **Connecteur SolaX (expérimental).** Les onduleurs hybrides SolaX X1 / X3 se relient directement en Modbus TCP, sans Home
+  Assistant ni Internet (Paramètres › Connecteurs d'appareils › SolaX, port 502, unité 1). **Hybrid G4** : puissance de
+  l'onduleur commandée en watts par la commande à distance (mode 1), valable 60 s et réécrite toutes les 20 s ; à l'arrêt, la
+  batterie reste au repos et le solaire passe ; quand TedEnergy rend la main, l'onduleur reprend son mode de travail.
+  **G5** (X1-IES ; X3-IES, X3 Ultra, X3 Aelio) : même commande que les G4. **G6** (X1-VAST ; X3-Hybrid G4 Pro) : puissance de
+  la batterie commandée par le « mode 8 » (solaire non limité), valable 60 s et réécrite toutes les 20 s. **Hybrid G3** (et
+  Qcells Q.HOME ESS HYB-G3) : lecture seule. La sonde Modbus a une carte « SolaX ».
+- **Connecteur Fox ESS (expérimental).** Les stockages et onduleurs Fox ESS se relient directement en Modbus TCP, sans Home
+  Assistant ni Internet (Paramètres › Connecteurs d'appareils › Fox ESS). **Avocado, MQ2200, Avocado Pro** (unité 1) : même
+  matériel et même commande que le Solakon ONE. **H3-Pro / H3-Smart** (unité 247) : charge et décharge par la puissance active
+  à distance (l'onduleur reprend seul son autoconsommation après 60 s sans nouvelles) ; à l'arrêt, les limites de courant de
+  la batterie passent à 0 au lieu d'une consigne de 0 W (qui couperait le solaire), puis reprennent leurs valeurs d'origine.
+  **H3 et H1** : lecture seule. La sonde Modbus a une carte « Fox ESS ».
+- **Connecteurs SMA et SunSpec (expérimentaux).** Deux nouvelles liaisons directes en Modbus TCP, sans Home Assistant ni
+  Internet (Paramètres › Connecteurs d'appareils). **SMA** (profil SMA, port 502, unité 3) : Smart Energy (Sunny Tripower /
+  Sunny Boy Smart Energy) et Sunny Boy Storage avec charge forcée à la puissance demandée et plafond de décharge (l'onduleur garde
+  sa propre régulation dessous : compteur SMA nécessaire) ; puissances maximales de la batterie à renseigner avant la première
+  consigne ; Sunny Island et onduleurs solaires en lecture. **SunSpec** : onduleurs, batteries et compteurs qui suivent la norme
+  SunSpec (Fronius, SolarEdge, Kostal, SMA, ABB / FIMER…) reconnus automatiquement ; commande de la batterie des Fronius GEN24
+  (limites de charge et de décharge, retour automatique de l'onduleur après 2 min sans nouvelles), lecture seule pour les autres
+  marques. La sonde Modbus a deux cartes de plus (SMA, SunSpec).
+- **Connecteur Huawei (expérimental).** Les onduleurs hybrides SUN2000 avec batteries LUNA2000 (ou sans
+  batterie) se relient directement, sans Home Assistant ni Internet, en Modbus TCP : Paramètres › Connecteurs d'appareils ›
+  Huawei (SDongleA : port 502, unité 1 ; Wi-Fi intégré de l'onduleur : souvent port 6607, unité 0 ; Modbus TCP à activer avec
+  un compte installateur dans FusionSolar). Niveau et puissance de la batterie, production solaire, onduleur et compteur
+  Huawei (utilisable comme compteur d'électricité), énergies et limites. Commande de la batterie par la charge et la décharge
+  forcées : une commande de 2 min réécrite toutes les 20 s, qui expire seule si TedEnergy se tait ; à 0 W, la batterie reprend
+  le mode de fonctionnement réglé dans FusionSolar (« Charge/décharge fixe » sans plage conseillé). TedEnergy n'écrit jamais
+  les puissances maximales ni les niveaux de la batterie. Onduleur sans batterie : rôle Surveillé. La sonde Modbus a une carte
+  « Huawei ».
+- **EcoFlow STREAM : mode de la batterie (expérimental).** Le cloud EcoFlow ne donne aucune consigne en watts pour le STREAM
+  (Ultra, Pro, AC Pro), qui se régule avec son propre compteur : il reste en rôle Surveillé. Nouvelle variable « Mode de la
+  batterie » (normal, pas de décharge, charge depuis le réseau), réglable par une automatisation (heures creuses, jour Tempo
+  rouge…) : TedEnergy déplace la réserve de secours du STREAM (au niveau actuel pour ne plus décharger, au niveau maximal pour
+  charger sur le réseau), le STREAM suit en 30 s environ, et la réserve d'origine est remise au retour en mode normal et à
+  l'arrêt de la liaison. Corrigé aussi : niveau de batterie des STREAM Ultra / Ultra X (lu à 0 %), sens de la puissance de la
+  batterie (+ en charge chez EcoFlow), sortie vers la maison et entrée réseau ; modes autoconsommation et IA réglables ; STREAM
+  5000 lu (niveau, solaire).
+- **Connecteurs Hoymiles (expérimentaux).** Paramètres › Connecteurs d'appareils › Hoymiles, deux connexions sans Home
+  Assistant ni Internet :
+  - **passerelle OpenDTU** (micro-onduleurs Hoymiles HM, HMS, HMT, aussi TSUN et Solenso) : ajoutez la passerelle par son adresse
+    IP, chaque onduleur devient un appareil (production AC et de chaque entrée, énergie, température) et un bouton crée sa fiche
+    d'onduleur solaire. Avec le mot de passe d'administration de la passerelle, la limite de puissance (non persistante : jamais
+    écrite dans la mémoire de l'onduleur) et la marche / arrêt deviennent réglables par une automatisation ; la valeur d'origine
+    est remise à l'arrêt de la liaison. La nuit, la production est comptée 0 W ;
+  - **stockage de balcon MS-A2** par son MQTT local officiel (micrologiciel V01.05 ou plus récent) : réglez l'application S-Miles
+    sur le serveur MQTT intégré de TedEnergy, le MS-A2 apparaît tout seul et se déclare comme onduleur hybride piloté (niveau,
+    puissance de la batterie, consigne de charge et de décharge renvoyée toutes les 30 s). Le mode EMS d'origine est remis à
+    l'arrêt de la liaison ; dans une paire maître / esclave, seule l'unité maître est commandée.
+  Jamais essayés sur de vrais appareils : vérifiez les valeurs puis lancez le test de validation.
+- **Diagnostic › Sonde HTTP.** Comme la sonde Modbus, une sonde en lecture seule (demandes GET seulement) pour les appareils qui
+  répondent en HTTP sur votre réseau (micro-onduleurs APsystems EZ1, passerelles OpenDTU / AhoyDTU, Shelly, sonnen…) : les
+  testeurs volontaires montrent ce que répond leur appareil pour préparer un futur connecteur. Mots de passe, jetons et réseau
+  Wi-Fi masqués dans les réponses ; identifiants jamais enregistrés.
+- **Sonde Modbus** : la carte « Anker SOLIX » lit désormais les registres publiés par Anker (et une carte pour le Smart Meter Gen 2).
+
+- **Store › Mode démo complète.** Une maison entièrement simulée pour voir travailler TedEnergy sans rien risquer :
+  jusqu'à 10 onduleurs simulés (modèle, puissances, capacité, niveau de départ, phase), panneaux solaires simulés (puissance
+  crête ; ciel clair, nuages qui passent, ciel couvert ou météo réelle), consommation simulée (talon, pointes, appareils qui
+  démarrent) et charge planifiée sur des heures choisies. Vos vrais onduleurs passent à 0 W et sortent de la régulation
+  pendant la démo ; vos réglages, automatisations et fonctions du Store s'appliquent aux onduleurs simulés. Bandeau
+  « Simulation démo en cours » sur toutes les pages, arrêt automatique (60 minutes par défaut) ; les réglages de la démo
+  restent enregistrés pour la prochaine fois ; l'historique et les bilans gardent le vrai compteur.
+- **Diagnostic › Test des onduleurs : plusieurs tests en même temps.** Jusqu'à 6 appareils différents se testent en
+  parallèle (pratique pour valider les connexions de plusieurs appareils d'un coup) ; un même appareil ne se teste que par
+  une connexion à la fois ; chaque test s'interrompt seul.
+- **Accès à distance depuis l'espace client ted-energy.fr réparé.** Depuis la 3.8.2 (interface en 4 langues), l'interface
+  ouverte à distance restait sur « Connexion au moteur… / Serveur injoignable » : le relais du site refusait l'en-tête de
+  langue envoyé à chaque requête. Le site l'accepte désormais, et TedEnergy ne l'envoie plus sous cette forme quand
+  l'interface est affichée par le relais ou la console d'entreprise.
+- **Sauvegarde complète.** Paramètres › Sauvegarde et versions : tout TedEnergy dans un fichier zip, selon les éléments
+  cochés (configuration, historique, données apprises, journaux, jetons et licence) avec leur taille estimée ; sauvegarde
+  automatique (fréquence, heure, conservation) dans le dossier choisi ; téléchargement et envoi depuis le navigateur ;
+  restauration vérifiée (version, format), état actuel gardé, puis redémarrage. Le zip est fabriqué à part : la régulation
+  n'est jamais ralentie.
+- **Store › Onduleur simulé.** Un onduleur qui n'existe pas (marque et modèle au choix, puissances, capacité, temps de
+  réaction) piloté comme un vrai pendant 10 minutes par défaut, avec un bandeau sur toutes les pages ; l'historique et les
+  bilans gardent le vrai compteur ; jamais enregistré dans la configuration.
+- **Store › Température des onduleurs et batteries.** Au-dessus d'une température de maintien, la puissance maximale d'un
+  onduleur chaud baisse et la consigne va aux plus frais, la régulation du réseau restant prioritaire. Nouveau champ de
+  fiche « Température de l'onduleur » (Zendure : hyper_tmp).
+- **Contrat « Prix au marché ».** Prix horaire lu dans une entité de Home Assistant (Nord Pool, ENTSO-e, Tibber…) plus le
+  supplément du fournisseur ; le bilan en euros applique chaque jour le prix réellement payé.
+- **Comparer.** Nouveaux onglets : Contrat d'électricité (comparaison sur l'espace client ted-energy.fr avec les offres
+  connues ou un contrat saisi), Mon installation (prix payés, économies mesurées, temps de retour), Charge planifiée
+  (rentable ou non, rendement et usure des batteries compris).
+- **État de santé de chaque batterie.** La capacité réelle de chaque batterie est mesurée au fil de ses charges et
+  décharges habituelles, sans rien provoquer : énergie entrée ou sortie de la batterie elle-même pendant que son niveau
+  varie d'au moins 20 points (fin de charge et recalibrages écartés). Diagnostic › État de santé des batteries : état de
+  santé (capacité réelle / nominale), fiabilité, rendement propre de la batterie, courbe par mois gardée sans limite de
+  durée pour suivre le vieillissement au fil des années. Dès qu'elle est fiable, la capacité réelle remplace la capacité
+  nominale dans les calculs (énergie des batteries, autonomie, préparation de la charge planifiée, rendement des
+  onduleurs ; réglage « Utiliser la capacité réelle mesurée des batteries »). Le rendement des onduleurs garde aussi un
+  résumé par mois.
+- **Test de validation par type de connexion.** Chaque connexion d'un appareil (MQTT local, API locale, cloud, Home
+  Assistant) se valide à part : quand l'appareil passe sur une autre connexion, une connexion déjà validée ne redemande
+  plus rien. Une connexion est aussi validée **par l'usage** dès que la régulation a fait charger puis décharger
+  l'appareil par elle. À la mise à jour, la connexion en service qui a déjà fait charger et décharger l'appareil est
+  reprise comme validée. La pastille « à valider » nomme la connexion concernée et ouvre son test dans Diagnostic ›
+  Test des onduleurs (une ligne et un bouton par connexion). Tant qu'elle n'est pas validée, une connexion ne sert
+  qu'en secours, après les connexions validées. Plus de pastille sur un onduleur surveillé (aucune consigne à valider).
+  Le test d'une connexion envoie toutes ses consignes (arrêt, charge, décharge) par les entités de CETTE connexion,
+  jamais par celle qui est en service ; le journal des onduleurs les note « test de validation (<connexion>) ».
+- **Contribuer : les personnes intéressées par une évolution s'affichent par leur pseudonyme** (jamais d'adresse) ; les
+  votes « pas intéressé » restent anonymes.
+- L'onduleur virtuel d'une borne de recharge (V2G) n'est plus joint au rapport de configuration des onduleurs.
+- **Widgets rétrécis : tout reste lisible.** Quand le widget « Flux d'énergie en direct » est rendu plus petit, la maison 3D
+  prend la hauteur réelle de sa case : le niveau des batteries, les onduleurs, la voiture et la pompe à chaleur restent dans le
+  cadre (étiquettes plus compactes quand il est bas), et l'image n'est plus écrasée. Dans les autres widgets, une ligne qui ne
+  tient plus est masquée entière au lieu d'être coupée à mi-hauteur (notes de bas d'abord), et les barres du « Pic de
+  consommation » prennent la place qui reste.
+- **Comparer : les classements de la communauté.** La page « Simulateur d'achat » devient **« Comparer »**, avec deux onglets : Simulateur
+  d'achat et **Classements**. Si vous le souhaitez, chaque nuit TedEnergy calcule lui-même le bilan de la journée (dans un programme séparé, à
+  basse priorité : la régulation n'est jamais ralentie ; en cas d'échec rien n'est envoyé) et l'envoie à ted-energy.fr. Classement de la
+  semaine publié le lundi à midi, du mois le 1er à midi, dans TedEnergy et sur la page Communauté du site. Classement principal : le
+  **score face au HEMS d'origine** (la journée rejouée avec un HEMS constructeur simulé, même matériel, même maison, même soleil : énergie
+  gagnée en % de la consommation de la maison, la même base pour tous) ; puis argent économisé, autonomie, production solaire, heures
+  creuses → heures pleines (pertes de conversion déduites) et économie par kWh de batterie. Votre place s'affiche même hors du top 10.
+  Public : pseudonyme, type de contrat et résultats ; vos appareils et votre abonnement seulement si vous cochez « Montrer aussi mon
+  installation ». Jamais : e-mail, nom, lieu, prix exacts, courbes. Désactivé par défaut ; arrêter efface vos journées sur le site.
+- **Pseudonyme obligatoire.** La demande de licence (assistant de démarrage, Paramètres › Licence) demande un pseudonyme public et propose
+  de participer aux classements. Les comptes existants reçoivent un pseudonyme « Contributeur-1234 », modifiable dans l'espace client.
+- **Simulateur d'achat : est-ce rentable d'acheter plus ?** Nouvelle page « Simulateur d'achat » (et lien depuis le bilan du tableau de bord). Un clic
+  envoie un extrait **anonyme** de vos mesures à **votre** compte ted-energy.fr : consommation de la maison, production solaire, achat et revente par quart
+  d'heure (journées complètes, jusqu'à un an), vos onduleurs sans aucun nom, votre contrat, votre position à 10 km près. Jamais votre adresse, votre numéro
+  de compteur, vos jetons, vos noms d'appareils, vos entités Home Assistant ni vos adresses IP. La page montre ce qui part et ce qui ne part jamais ; case
+  « Mettre à jour chaque semaine » ; « Effacer mes données sur le site ». Sur l'espace client, le simulateur rejoue vos journées réelles quart d'heure par
+  quart d'heure (rendement de vos batteries calé sur vos mesures) et répond : panneaux, batteries, nouvel onduleur ou **devis d'un professionnel** (prix TTC,
+  aides, puissance crête, orientation, inclinaison, batterie, revente du surplus) : économie par an, remboursement, gain sur 10 ans, verdict. Production des
+  nouveaux panneaux calculée par PVGIS (Commission européenne) pour votre secteur. Il faut une licence en ligne reliée à un compte ted-energy.fr.
+- **Maison 3D : forêt continue, onduleurs visibles, voiture détaillée.** Une forêt dense (sous-bois sombre compris) entoure désormais le terrain derrière la
+  maison et sur les côtés : plus de pré vide derrière. Plus aucun arbre sur la rue ni le trottoir. **Chaque onduleur déclaré (piloté, surveillé ou solaire) apparaît
+  comme un boîtier fixé sur la façade** (10 au plus) avec son voyant (vert : fournit, bleu : charge, orange : solaire, rouge : défaut) et un halo au sol ; un clic
+  ouvre sa fiche et une étiquette « Onduleurs » donne le total. La voiture a des jantes à branches, des passages de roue, des feux avant et arrière, des
+  poignées, des rétroviseurs, une trappe de charge et une ombre au sol.
+
+- **Marques d'onduleurs : un nouveau droit de licence, prêt mais pas encore utilisé** (Paramètres › Licence). Une licence peut désormais limiter le
+  nombre de **marques d'onduleurs reliées par un connecteur** de TedEnergy (cloud du fabricant, API locale, MQTT) ; les onduleurs **pilotés et surveillés**
+  comptent, **Home Assistant n'est jamais compté**. Zendure (cloud ou API locale) est une seule marque ; Indevolt et IsyPower aussi. Aucune licence
+  n'est limitée aujourd'hui : le droit est prêt. Un ajout qui dépasserait la limite est refusé avec un message clair ; si une licence est réduite, les
+  onduleurs des marques en trop sont **désactivés** (jamais supprimés, vos réglages restent). Nouveau tableau **« Ma licence et mon installation »**
+  dans Paramètres › Licence : pour chaque droit (onduleurs pilotés, marques, automatisations, fonctions du Store, triphasé, installations), ce que la
+  licence permet, ce que votre installation a réellement configuré — **en rouge ce qui dépasse** — et ce qui est bloqué, avec des liens pour demander
+  une prolongation, contribuer, voir les marques déjà prises en charge ou proposer la vôtre. La fin de licence annonce aussi les marques concernées.
+- **Prévision solaire sur 7 jours** (Paramètres › Prévision météorologique, fenêtre « Historique des prévisions », widget « Solaire : prévu et réel »).
+  La production prévue ne s'arrête plus à après-demain : elle couvre **aujourd'hui et les 7 jours suivants**, relue automatiquement plusieurs fois par jour
+  (la première lecture a lieu juste après la mise à jour). Un graphique en barres montre la semaine, et la fenêtre d'historique permet de feuilleter
+  chaque jour à venir. **Au-delà de 2 jours, la prévision est signalée comme telle** : « écart important possible » à 3-4 jours, « simple tendance, fort
+  risque de décalage » à 5-7 jours (barres en tirets, avertissement partout où ces jours s'affichent). TedEnergy **mesure chez vous l'écart réel de chaque
+  horizon** (J+2 à J+7) et l'affiche au fil des jours. Comme avant, la **journée en cours reste corrigée** d'après la production réelle des deux dernières
+  heures et le satellite, ce qui garde les décisions du jour fiables. Nouvelles variables pour les automatisations : `meteo.solar_day3_kwh` à
+  `meteo.solar_day7_kwh` et `meteo.solar_day3_pct` à `meteo.solar_day7_pct` (vides si la journée n'est pas couverte en entier par les sources) ;
+  pour une décision importante, préférez aujourd'hui et demain. Retour à une version précédente : les automatisations qui utilisent ces variables
+  sont signalées (elles seraient ignorées).
+
+- **Appareils : deux onglets au lieu d'une liste déroulante, « Modifier l'appareil » ouvre la fiche, deux widgets météo.** En haut des pages
+  Onduleurs et Équipements, la liste déroulante est remplacée par deux onglets côte à côte (un clic, comme deux pages). Dans la fenêtre d'un onduleur,
+  le lien **« Modifier l'appareil »** ouvre maintenant directement la fiche de cet appareil dans Paramètres › Appareils (avant : la liste seulement).
+  Deux nouveaux widgets du tableau de bord (bibliothèque, masqués par défaut), repris de Paramètres › Prévision météorologique : **« Prévision :
+  aujourd'hui et les jours suivants »** (kWh attendus aujourd'hui, demain et après-demain, pic, ensoleillement, nuages, courbe sur trois jours) et
+  **« Prévision à 7 jours »** (barres de production prévue pour aujourd'hui et les 7 jours suivants au plus, jours lointains plus pâles avec l'écart
+  mesuré chez vous).
+- **Appareil à plusieurs connexions : bascule aussi quand les consignes n'arrivent plus.** Jusqu'ici TedEnergy ne changeait de connexion que si les
+  *mesures* cessaient d'arriver. Le 24/11, un SolarFlow 2400 AC relié en MQTT local envoyait ses mesures normalement mais n'écoutait plus le sujet de
+  sa consigne de décharge : les consignes partaient dans le vide pendant plus d'une heure, alors que sa fiche avait deux autres connexions validées.
+  Désormais, si une commande (consigne de charge ou de décharge, sélecteur de mode) échoue **de suite depuis le délai de bascule (30 s par défaut)**
+  alors que les mesures de la connexion arrivent, cette connexion est **écartée** et l'appareil passe sur la suivante (journal
+  `[CONNEXION] … consignes non appliquées depuis N s`, pastille ⚠ de la connexion avec l'explication au survol). Elle n'est reprise que lorsque la
+  commande passe de nouveau (MQTT : quelqu'un écoute le sujet), après 10 minutes (`CONNECTION_WRITE_RETRY_S`) ou quand ses mesures ont disparu puis
+  reviennent ; un échec isolé ne change rien. **Connexion MQTT : un appareil qui n'écoute pas une commande est repéré.** Le message d'erreur dit
+  « l'appareil n'écoute pas outputLimit (aucun abonné) » au lieu d'« envoi impossible », la page Paramètres › Connexion MQTT et Diagnostic › MQTT
+  l'affichent (« N'écoute pas : … ») pour les commandes utilisées par une fiche, et TedEnergy **ferme une fois la connexion de l'appareil** (au plus
+  toutes les 5 minutes) pour qu'il se reconnecte et se réabonne, comme cela avait réglé l'incident de 01h41.
+- **Compteur d'électricité : addition de plusieurs compteurs** (Paramètres › Compteur électrique). Une installation répartie sur plusieurs tableaux
+  électriques, chacun avec son compteur (par exemple un Smart Meter 3CT Zendure et deux Shelly), peut maintenant les **additionner** : à chaque cycle,
+  TedEnergy lit chaque point de mesure et la somme devient la puissance échangée avec le réseau. Le choix se fait en haut de la page : « Un compteur (avec
+  secours) » ou « Addition de plusieurs compteurs ». Chaque point de mesure peut avoir ses propres **compteurs de secours** (même bascule qu'avant), et
+  l'addition fonctionne en monophasé comme en triphasé (phase par phase ; un compteur qui ne mesure qu'une phase laisse les autres vides). Si un point n'a plus
+  aucun compteur lisible, le total est inconnu et la régulation reste en veille plutôt que d'agir sur une somme incomplète. Les installations existantes
+  ne changent pas. Retour à une version précédente : l'addition n'y existe pas, la perte est signalée comme critique.
+- **Tableau de bord : les widgets ne montrent plus de données périmées.** Le widget « Énergie des batteries » pouvait afficher un niveau vieux d'environ une heure
+  (80 % au lieu de 66 %) et ne se corrigeait que quelques minutes plus tard : les widgets ne se redessinaient que sur un minuteur d'une minute (plus un délai de
+  60 s), arrêté dès qu'on quittait le tableau de bord, et ils gardaient leur dernier dessin au retour (autre page, onglet endormi). Désormais les widgets qui
+  suivent l'état en direct (Énergie des batteries, Charge du tableau) se mettent à jour toutes les quelques secondes, tout est relu aussitôt qu'on revient sur le
+  tableau de bord ou sur l'onglet, et les autres widgets sont examinés toutes les 5 s au lieu de chaque minute (leurs délais ne changent pas). Le rythme choisi dans
+  « Actualiser toutes les N min » (Autonomie, Batteries pleines à…) est respecté.
+- **Préparation de la charge planifiée : plus d'injection au réseau pendant le transfert.** Quand la maison consommait moins que prévu, la décharge restait calculée
+  pour la totalité de la puissance de transfert alors qu'un seul onduleur chargeait (par exemple 2,4 kW absorbés pour 4,8 kW demandés) : l'écart (environ 2 kW)
+  partait au réseau et la régulation ne s'en apercevait pas. Désormais **tous les onduleurs qui reçoivent** de l'énergie chargent ensemble jusqu'à la puissance du
+  transfert, **tous ceux qui cèdent** déchargent ensemble, la décharge est toujours ramenée à ce que les receveurs absorbent réellement (le compteur reste à
+  l'objectif), et un onduleur qui reçoit ne décharge plus jamais, même s'il le faisait juste avant la préparation.
+- **« Respect de l'injection » : le contournement est enfin bloqué sur les onduleurs Zendure reliés en MQTT.** L'appareil n'annonce que « Allow backflow » et
+  « Disallow backflow » : la valeur « forbidden » imposée par la fonction était refusée (« Option inconnue »), si bien que le 2400AC n'était jamais protégé.
+  La valeur est maintenant traduite en l'option de l'appareil, et la valeur d'origine est bien remise à la fin de la protection.
+- **Fin de licence annoncée clairement : passage automatique en licence FREE.** Une licence à durée (START…) qui n'est pas renouvelée devient d'elle-même
+  une licence FREE, sans limite de durée : vos réglages sont conservés, rien n'est supprimé. Dès le début de la licence, un bandeau discret le rappelle ;
+  le bouton **« Ce qui change »** (tableau de bord et Paramètres › Licence) ouvre une fenêtre qui compare, d'après ce que **votre installation utilise
+  vraiment**, vos onduleurs pilotés, automatisations et fonctions du Store aux limites de la licence suivante : « aucune limitation » ou la liste exacte de
+  ce qui serait désactivé (les derniers de la liste, avec un lien pour choisir ceux à garder). Rappels par notification 30, 7 et 1 jour avant la fin. La même
+  information est dans l'espace client de ted-energy.fr (par installation), sur la page Tarif et dans l'e-mail de réponse à une demande de prolongation.
+- **« Mon espace client » dans la barre du haut**, à côté de « Soutenir le projet » : un clic ouvre l'espace client de ted-energy.fr (connexion avec le mot
+  de passe du compte). Les statistiques anonymes de la validation de licence comptent aussi les fonctions du Store actives (jamais lesquelles).
+- **Limites de la licence Free : 3 onduleurs pilotés, 1 automatisation, 1 fonction du Store, réseau monophasé.** Les trois limites sont appliquées
+  de la même façon : refus à l'enregistrement quand on dépasse, arrêt par la régulation à chaque cycle si la configuration a été modifiée à la
+  main, et **désactivation automatique, sans rien supprimer** (fiches, règles et réglages restent). Les fonctions du Store au-delà de la limite
+  sont maintenant désactivées pour de bon (avant, elles restaient « activées » mais en pause) : les plus anciennement activées sont gardées, une
+  notification, une ligne dans l'historique des réglages et un bandeau l'indiquent. Pour réactiver une fonction, désactivez-en une autre. Un
+  onduleur désactivé par la licence ne reçoit plus aucune consigne, même pour un test de validation ou une identification de phase. Quand une
+  consigne dépasse ce que les onduleurs autorisés peuvent fournir alors qu'un onduleur désactivé par la licence aurait pu le faire, l'interface
+  l'indique (« La licence limite la régulation »). Une licence qui reçoit plus de droits (licence personnalisée, offre plus large) n'est jamais
+  plafonnée : les valeurs Free ne servent que lorsque la licence ne donne rien. Les textes qui proposaient une licence ACCESS sont neutres.
+
+- **Un objectif au compteur qui s'adapte tout seul.** Dans Paramètres › Mode Autonome, l'objectif au compteur peut désormais suivre quelques
+  règles simples au lieu de ne changer qu'à des dates : l'autonomie en jours (énergie utilisable des batteries + production solaire prévue, divisées
+  par la consommation moyenne d'une journée), le solaire prévu en pourcentage de la consommation d'une journée, le solaire prévu, l'énergie ou le
+  niveau des batteries. Exemple : en hiver, quand le soleil et les batteries ne suffisent pas, l'objectif reste celui de la page (par exemple +100 W,
+  on accepte un peu d'achat pour ménager les batteries) ; quand le soleil de demain couvre toute la consommation d'une journée, il passe à 0 W ; quand
+  batteries et soleil couvrent un jour et demi ou plus, il passe à −100 W pour n'acheter aucune électricité. Les règles sont lues de haut en bas, la
+  première qui s'applique l'emporte. Le sens ne change pas (positif = achat toléré, négatif = marge d'injection). Le calcul est refait toutes les
+  15 minutes (réglable), avec une marge d'hystérésis pour éviter les allers-retours. Priorité la plus basse : l'écrêtage et la vente du surplus du Store,
+  puis un objectif imposé par une automatisation, passent toujours devant. L'objectif en cours et la règle qui s'applique sont affichés dans la page ;
+  les automatisations disposent des variables `objective.*` et peuvent régler l'activation, la fréquence et l'objectif habituel. Un objectif imposé par
+  une automatisation l'emporte désormais aussi sur les plages de l'année.
+- **Un Store mieux rangé.** Les fonctionnalités sont groupées en quatre blocs repliables (« Charger au bon moment », « Puissance et réseau »,
+  « Solaire et revenus », « Batteries et sécurité ») ; TedEnergy se souvient des blocs que vous avez ouverts ou fermés. Plus aucune
+  fonctionnalité n'est marquée « À tester » : *Capacité de mon tableau électrique*, *Réserve de secours*, *Vente du surplus au bon moment*,
+  *Surplus vers le ballon d'eau chaude* et *Charge de nuit selon la météo* sont des fonctionnalités à part entière. Deux fonctionnalités
+  incompatibles ne peuvent plus être activées en même temps (la raison est affichée sur la carte).
+- **Nouvelle fonctionnalité du Store : « Charge planifiée renforcée ».** Pendant la charge planifiée (par exemple 15 h – 17 h en heures vertes),
+  la puissance maximale tirée sur le réseau peut dépasser l'abonnement : vous la saisissez en kW (12,5, 13, 13,5 ou 14 kW pour 12 kVA ; maximum
+  abonnement + 20 %, automatique à + 8 %) pour charger davantage les batteries dans un créneau court. Elle exige que « Capacité de mon tableau
+  électrique » soit déclarée, fonctionne en monophasé comme en triphasé (la limite et le coupe-circuit s'appliquent alors phase par phase),
+  ajoute un **coupe-circuit de charge** (si le réseau reste au-dessus du seuil choisi, la charge est coupée un instant puis le dépassement est
+  suspendu) et tient un suivi quotidien : maximum du réseau, temps passé au-dessus de l'abonnement et du seuil, coupures. Ne s'applique pas aux
+  charges de nuit du Store sauf si vous le demandez.
+- **Nouvelle fonctionnalité du Store : « Renfort de l'abonnement (écrêtage) ».** Pour ceux qui veulent seulement que le réseau ne dépasse jamais
+  une puissance (par exemple un abonnement de 6 kVA sur une maison qui monte à 10 kW) : les batteries ne se déchargent qu'au-dessus d'une puissance
+  réseau à ne pas dépasser (par défaut l'abonnement moins 5 %), et fournissent exactement la différence. Un onduleur reste éveillé à 50 W dès que
+  l'achat sur le réseau atteint un seuil de démarrage choisi (avec une hystérésis) pour réagir sans attendre. Le surplus solaire recharge toujours
+  les batteries, la charge planifiée reste possible (case). C'est un mode à part entière : tant qu'il est activé, il remplace les modes Autonome et
+  Assisté (leurs réglages ne sont pas modifiés), la charge optimisée et la préparation de la charge planifiée. Monophasé pour l'instant ; exige la
+  capacité du tableau déclarée ; incompatible avec la vente du surplus et la préparation de la charge planifiée.
+- **Les « Alertes d'anomalie » du Store rejoignent Notifications et journal.** Elles faisaient doublon : même éditeur de conditions, même message,
+  même journal. La fonctionnalité est retirée du Store et ses apports passent dans les règles de notification : **« Envoyer quand la condition est
+  vraie depuis au moins N minutes »** (évite les messages pour une anomalie qui ne dure pas), **« Rappeler toutes les N heures »** tant que la
+  situation dure, **état en direct** de chaque règle (En cours, Délai en cours, Normal), et un état **repris après un redémarrage** (une situation
+  déjà signalée n'est pas renvoyée). Cinq modèles prêts (production solaire nulle en plein jour, production du jour très inférieure à la prévision,
+  onduleur qui ne suit plus sa consigne, onduleur qui ne répond plus, forte injection). Nouvelles valeurs utilisables
+  dans les notifications, les automatisations, l'export vers Home Assistant et « Diagnostiquer avec une IA » : `solar.total_w` (production solaire
+  totale), `modules.error01_count`, `modules.fault_count`, `modules.paused_count`, `modules.calibrating_count`, `modules.backup_count` (nombre
+  d'onduleurs dans chaque état) et `meteo.solar_vs_forecast_pct` (production du jour par rapport à la prévision, le soir). **Vos alertes existantes
+  sont reprises automatiquement** en règles de notification (mêmes conditions, délai, rappel et envoi au téléphone ; désactivées si la fonction
+  l'était). Elles comptent désormais dans la limite d'automatisations de la licence, avec les autres notifications. Les valeurs
+  `store.alertes.*` n'existent plus : une automatisation qui les citait n'est plus vraie.
+- **Régulation plus rapide avec beaucoup d'onduleurs reliés par un connecteur.** Le calcul d'un cycle de régulation était ralenti par la lecture
+  des valeurs des appareils reliés au cloud du fabricant (Zendure, EcoFlow…) ou à leur API locale : plus il y avait d'appareils, plus chaque lecture
+  coûtait cher. Avec une dizaine d'onduleurs, un cycle pouvait demander plusieurs secondes de traitement. Il est maintenant environ **5 fois plus court**
+  d'après nos mesures, et la régulation suit mieux les variations rapides de la consommation. Aucun réglage ni comportement ne change ; en revanche,
+  des cycles plus courts peuvent renvoyer les consignes plus souvent : le réglage « Intervalle minimal entre deux consignes » de la fiche d'un
+  appareil permet de les espacer si besoin.
+- **Temps de traitement d'un cycle visible.** Diagnostic › Home Assistant affiche « Traitement d'un cycle » (médiane et maximum de la dernière
+  minute, hors attente du compteur), et la ligne `[HA_LECTURE]` du journal, toutes les 10 minutes, donne la médiane, le 95e centile et le maximum.
+- **Fichier d'état plus léger.** `runtime_state.json` est écrit d'une seule fois, sur une ligne, sans synchronisation forcée du disque à chaque cycle.
+
 ## 3.8.2
 
 - **Nouveaux connecteurs directs, sans Home Assistant (expérimentaux).** Quatre marques se relient maintenant en **Modbus TCP** sur le réseau
