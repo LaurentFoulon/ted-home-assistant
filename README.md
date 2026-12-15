@@ -76,11 +76,13 @@ docker pull tedenergy/ted:latest
 ```
 
 ```bash
-docker run -d --name ted-bot --restart unless-stopped -p 5002:5000 -p 1885:1885 -v /path/to/ted:/data tedenergy/ted:latest
+docker run -d --name ted-bot --restart unless-stopped --network host -e WEB_PORT=5002 -v /path/to/ted:/data tedenergy/ted:latest
 ```
 
-Port 1885: built-in MQTT server; another machine port such as `-p 1890:1885`
-works if 1885 is taken.
+With the host network, TedEnergy receives the real address of visitors and refuses
+those coming from the Internet without the access key. The built-in MQTT server
+listens on port 1885. On a PC with Docker Desktop, use `-p 5002:5000 -p 1885:1885`
+instead, and never forward a router port to TedEnergy.
 
 Open `http://<machine>:5002`: a setup wizard asks for the license, the meter and
 your electricity contract (Home Assistant optional). Synology without the

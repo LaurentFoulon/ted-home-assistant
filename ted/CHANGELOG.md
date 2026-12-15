@@ -2,6 +2,21 @@
 
 Nouveautés détaillées de chaque version : <https://ted-energy.fr/evolutions>
 
+## 3.8.5
+
+- **Modes plus clairs** : « Seul aux commandes » ou « En duo avec mon HEMS » ; chaque onduleur est « piloté par TedEnergy » ou « par son HEMS d'origine ».
+- **Ajouter un onduleur, plus simple** : un seul bouton « Ajouter », en « Pas à pas » ou « Fiche complète » ; « Équipements » devient « Consommateurs ».
+- **Interface plus courte** : phrases raccourcies, aide en trois niveaux, interrupteur « Réglages d'expert », Paramètres simplifiés.
+- **Diagnostic** : rubriques de suivi toujours affichées, nouvelle page Températures, et page expérimentale Consommation prévue (interrupteur « Testeur »).
+- **Automatisations en direct** : conditions et résultat affichés en temps réel ; garde-fou solaire de la charge « Auto / Actif / Inactif ».
+- **Contrats d'électricité** : nouvelles offres (Zen Estival, OctoSaisons, Charge'Heures, week-end) et prix de revente variable.
+- **Bilans** par semaine et par mois, **santé des batteries** plus juste, **sauvegarde** restaurable élément par élément.
+- **Connecteurs** : EcoFlow STREAM, Hoymiles HiBattery 1920 AC et APsystems EZHI (expérimentaux) ; Shelly choisis dans une liste.
+- **Store, fonctions refaites** : « Vendre mon électricité », « Protection des onduleurs », « Gestion des jours rouges », « Charge selon la météo », « Débridage de la décharge ».
+- **Store, autres changements** : « Calibration programmée » avec une date par onduleur ; « Bridage de l'injection réseau » ; « Surplus vers le ballon d'eau chaude » retiré ; onduleur simulé et démo complète hors de la limite de licence.
+- **Store et licence** : nombre d'installations par fonction ; conditions d'utilisation à accepter.
+- **Traductions** anglais, espagnol et allemand complétées ; optimisation générale de la solution.
+
 ## 3.8.4
 
 - **Nouveaux widgets** : « Compteur en direct » et « Batterie en euros ».

@@ -1,0 +1,40 @@
+TedEnergy - proprietary licence, all rights reserved
+TedEnergy - licence propriétaire, tous droits réservés
+
+Copyright (c) 2026 TedEnergy author - https://ted-energy.fr
+
+ENGLISH
+
+TedEnergy (the software, its Docker image tedenergy/ted, its interface, this
+repository, the documentation, texts and images) is protected by copyright. This
+is not open-source software.
+
+You may add this repository to Home Assistant, or download the image, only to
+install and use TedEnergy on your own installations, within the limits of your
+TedEnergy licence.
+
+Without written permission, you may not copy, redistribute, republish, rent,
+sell, modify, decompile, disassemble or reuse it, in whole or in part, in another
+product. These prohibitions apply within the limits permitted by law (backup
+copy, interoperability) and do not affect the licences of third-party
+components.
+
+Full terms of use: https://ted-energy.fr/en/terms-of-use
+
+FRANÇAIS
+
+TedEnergy (le logiciel, son image Docker tedenergy/ted, son interface, ce dépôt, la
+documentation, les textes et les images) est protégé par le droit d'auteur. Ce
+n'est pas un logiciel libre.
+
+Vous pouvez ajouter ce dépôt à Home Assistant, ou télécharger l'image, seulement
+pour installer et utiliser TedEnergy sur vos installations, dans les limites de
+votre licence TedEnergy.
+
+Sans autorisation écrite, il est interdit de le copier, redistribuer, republier,
+louer, vendre, modifier, décompiler, désassembler ou de le réutiliser, en tout ou
+partie, dans un autre produit. Ces interdictions s'appliquent dans les limites
+permises par la loi (copie de sauvegarde, interopérabilité) et ne touchent pas
+aux licences des composants de tiers.
+
+Conditions d'utilisation complètes : https://ted-energy.fr/conditions-utilisation

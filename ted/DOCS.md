@@ -72,7 +72,7 @@ Le port **1885/tcp** (vide par défaut) sert au **serveur MQTT intégré** de TE
 l'application Zendure, et les appareils qui publient au format MQTT de Home
 Assistant (OpenDTU, Shelly, Tasmota…), s'y connectent directement, sur votre
 réseau local, sans serveur Mosquitto à installer. Saisissez 1885 dans ce champ
-seulement si vous l'utilisez (dans TED : Paramètres → Connexion MQTT, qui
+seulement si vous l'utilisez (dans TED : Paramètres → Serveur MQTT, qui
 affiche l'adresse, le port, l'utilisateur et le mot de passe à saisir dans
 l'application Zendure). TED peut aussi l'ouvrir lui-même (bouton « Ouvrir le
 port et redémarrer TED », étape 2 de la mise en service). Ne l'ouvrez jamais
@@ -81,10 +81,19 @@ vers Internet.
 ## Connecteurs d'appareils
 
 Paramètres → Système → Connecteurs d'appareils relie TED directement à vos
-onduleurs, sans passer par une intégration de Home Assistant : par l'API
-locale officielle de l'appareil (SolarFlow récents de Zendure, Indevolt, sur
-votre réseau) ou par le cloud du fabricant (Zendure, EcoFlow). Préférez la
-connexion locale quand l'appareil la propose : plus rapide et sans Internet.
+onduleurs, sans passer par une intégration de Home Assistant :
+
+- sur votre réseau, par l'API locale ou le Modbus TCP de l'appareil : Zendure
+  (SolarFlow récents), Indevolt, IsyPower, Marstek, Anker SOLIX, Victron,
+  Sungrow, Sigenergy, Solakon, GoodWe, Sessy, Huawei, SMA, Fox ESS, SolaX,
+  Alpha ESS, Kostal, SolarEdge, Growatt, Sofar, sonnen, APsystems, les appareils
+  SunSpec (dont Fronius) et les micro-onduleurs Hoymiles par OpenDTU ;
+- par le serveur MQTT intégré de TED : Hoymiles MS-A2 et Jackery SolarVault ;
+- par le cloud du fabricant : Zendure et EcoFlow.
+
+Seuls Zendure, Indevolt et IsyPower sont testés et validés ; les autres sont
+expérimentaux. Préférez la connexion locale quand l'appareil la propose : plus
+rapide et sans Internet.
 Un appareil en API locale s'ajoute par son adresse IP (la recherche automatique
 sur le réseau peut ne pas aboutir depuis une application) ; réservez cette
 adresse dans votre box.
