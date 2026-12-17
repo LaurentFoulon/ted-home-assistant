@@ -2,6 +2,12 @@
 
 Nouveautés détaillées de chaque version : <https://ted-energy.fr/evolutions>
 
+## 3.8.5.1
+
+- **Correction d'un bug découvert sur le cloud Zendure** : un onduleur qui ne répondait plus recevait l'ordre d'arrêt en boucle, et pouvait rester muet. TedEnergy l'envoie désormais une fois, puis de plus en plus rarement, jusqu'au retour des mesures. La correction vaut pour toutes les marques et toutes les connexions.
+- **Automatisations** : les valeurs des conditions sont alignées sur toutes les cartes ; les étiquettes passent sur la ligne du titre.
+- **Optimisation générale de la solution.**
+
 ## 3.8.5
 
 - **Modes plus clairs** : « Seul aux commandes » ou « En duo avec mon HEMS » ; chaque onduleur est « piloté par TedEnergy » ou « par son HEMS d'origine ».
