@@ -78,6 +78,18 @@ l'application Zendure). TED peut aussi l'ouvrir lui-même (bouton « Ouvrir le
 port et redémarrer TED », étape 2 de la mise en service). Ne l'ouvrez jamais
 vers Internet.
 
+Le port **8883/tcp** (vide par défaut) est le même serveur MQTT, en liaison
+chiffrée : il ne sert qu'aux **Hyper 2000** passés en MQTT local (essai). Saisissez
+8883 dans ce champ, puis allumez « Port chiffré 8883 pour les Hyper 2000 » dans
+TED (Paramètres → Serveur MQTT → Serveur intégré). L'appareil n'accepte que ce
+numéro de port : il doit être libre (l'application Mosquitto peut l'utiliser).
+
+Le port **8887/tcp** (vide par défaut) reçoit une **borne de recharge** reliée
+directement à TED par le protocole OCPP 1.6 J (expérimental). TED l'ouvre
+lui-même (Consommateurs → fiche de la borne → « Directement (OCPP) » → « Ouvrir
+le port et redémarrer TED ») ; vous pouvez aussi saisir 8887 dans ce champ. Ne
+l'ouvrez jamais vers Internet.
+
 ## Connecteurs d'appareils
 
 Paramètres → Système → Connecteurs d'appareils relie TED directement à vos
@@ -86,7 +98,8 @@ onduleurs, sans passer par une intégration de Home Assistant :
 - sur votre réseau, par l'API locale ou le Modbus TCP de l'appareil : Zendure
   (SolarFlow récents), Indevolt, IsyPower, Marstek, Anker SOLIX, Victron,
   Sungrow, Sigenergy, Solakon, GoodWe, Sessy, Huawei, SMA, Fox ESS, SolaX,
-  Alpha ESS, Kostal, SolarEdge, Growatt, Sofar, sonnen, APsystems, les appareils
+  Alpha ESS, Kostal, SolarEdge, Growatt, Sofar, E3/DC, Solis, Dyness, SunEnergyXT,
+  la plateforme AECC (Sunpura, Lunergy, AEG, TSUN…), sonnen, APsystems, les appareils
   SunSpec (dont Fronius) et les micro-onduleurs Hoymiles par OpenDTU ;
 - par le serveur MQTT intégré de TED : Hoymiles MS-A2 et Jackery SolarVault ;
 - par le cloud du fabricant : Zendure et EcoFlow.
@@ -105,7 +118,7 @@ Home Assistant, en lecture seule : Paramètres → Valeurs pour Home Assistant.
 Avec l'application **Mosquitto broker** installée, l'adresse et les
 identifiants du serveur MQTT sont fournis automatiquement par Home Assistant
 (rien à saisir) et les entités apparaissent d'elles-mêmes dans Paramètres →
-Appareils et services → MQTT. Mode d'emploi complet : page Aide de TED.
+Appareils et services → MQTT. Mode d'emploi complet : Paramètres › Valeurs pour Home Assistant, dans TedEnergy.
 
 ## Vos données
 

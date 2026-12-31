@@ -1,6 +1,33 @@
 # Journal des versions
 
-Nouveautés détaillées de chaque version : <https://ted-energy.fr/evolutions>
+Le détail de chaque fonction est dans la documentation : <https://ted-energy.fr/documentation>
+
+## 4.0
+
+- **Nouvelle illustration du flux d'énergie** : cinq bâtiments au choix, éclairés selon l'heure, la saison et la météo. Un clic sur le solaire, le réseau, les batteries ou la consommation ouvre leur courbe ; un clic sur le ciel ouvre la météo de la journée et des sept jours suivants.
+- **Tableau de bord refait** : valeurs en direct, widgets plus lisibles, bien rangés sur tablette et téléphone, couleurs des graphiques au choix. Sept anciens widgets sont remplacés, à la même place.
+- **Cinq nouveaux widgets** : Les prochaines 24 heures, Ma facture, Le bon moment, Voiture électrique et Commandes rapides (aussi depuis la prochaine application mobile, même hors de chez vous).
+- **Courbes en euros** : solaire, batteries, réseau et maison, au choix en watts ou en euros ; un clic sur un compteur du tableau de bord ouvre la sienne. Dans « Énergie des batteries », un logo signale une décharge bloquée ou une calibration.
+- **Batterie à sa limite** : TedEnergy garde 50 W d'avance sur ce qu'elle accepte, et voit aussitôt qu'elle accepte plus. Il n'y a plus d'essai toutes les cinq minutes, et beaucoup moins d'ordres envoyés.
+- **Chiffres plus justes** : les économies déduisent la recharge des batteries sur le réseau, et l'autonomie ne compte plus que le solaire. Ces chiffres peuvent baisser sans que votre installation ait changé.
+- **Menu plus court** : sept onglets au lieu de dix. À la première ouverture, un écran montre où retrouver vos pages ; vos anciens liens fonctionnent toujours.
+- **« Signaler un problème »**, en haut à droite, réunit l'Aide et Contribuer : bugs, idées, messages de l'équipe, questions fréquentes, recherche dans la documentation et aide par une IA.
+- **Des fenêtres que l'on déplace** : ouvrez plusieurs onduleurs, consommateurs, courbes ou automatisations, rangez-les côte à côte ou dans un coin, réduisez-les en bas de l'écran. Même période et même échelle, pour comparer ; deux jours du même appareil aussi.
+- **Pages refaites, la réponse d'abord** : Santé (ex-« Diagnostic », dans Appareils : tous vos onduleurs en un tableau, ce qui sort de l'ordinaire en couleur, et « Tout retester »), Journal (une ligne par sujet et par jour : automatisations, calibrations, charge planifiée, onduleur injoignable, mises à jour ; alertes à activer d'un interrupteur), Bilans (ex-« Comparer » : rentabilité, facture du mois et rapports PDF) et Paramètres, dont l'accueil montre l'état de chaque rubrique.
+- **Store rangé** : chaque fonction active montre ce qu'elle fait chez vous (sa mesure, votre limite, votre abonnement), les autres sont classées par sujet. Un clic ouvre son dessin animé, puis ses réglages, plus courts ; chaque fiche mène à sa page de la documentation.
+- **Tutoriel des automatisations** : cinq étapes pour créer la vôtre, avec les valeurs de votre maison et un essai sur la journée d'hier. Il remplace les modèles ; l'éditeur s'ouvre ensuite avec une explication de chaque partie.
+- **Appareils et automatisations** : les onduleurs sont dessinés selon leur marque, ou avec votre photo, et une fiche complète s'ouvre au clic ; les consommateurs tiennent en une liste, et un clic ouvre directement leur courbe ; chaque automatisation montre ses sept derniers jours et peut se lire en phrases.
+- **Deux nouvelles fonctions du Store** : « Toujours allumé » mesure ce qui ne s'arrête jamais (box, réfrigérateur, veilles) ; « Appareils qui oscillent » (four, radiateur) laisse le réseau fournir leurs pics et reconnaît un appareil nommé. Leur part apparaît dans Consommateurs, « Où passe l'énergie » et les rapports PDF.
+- **Santé des batteries plus juste** : elle vient d'une décharge de 100 à 10 %, et peut dépasser 100 %. Elle se mesure seule après une calibration, ou sur demande : TedEnergy remplit l'onduleur, le décharge avant les autres, puis remet vos réglages. Une option du Store, « Mesurer la santé après chaque calibration », le fait chaque mois. L'ancien historique, bloqué à 100 %, est effacé.
+- **Quand la mesure d'un onduleur se fige** ou qu'il donne plus que demandé, sa carte et le Journal l'expliquent : d'où vient le retard, et s'il suit quand même sa consigne.
+- **Nouveaux connecteurs** (expérimentaux), en charge et en décharge : APsystems EZHI, E3/DC, Solis, SunEnergyXT 500, Dyness AquaVolt et la plateforme AECC (Sunpura, Lunergy, AEG, TSUN, Fossibot…).
+- **Nouveaux appareils** (expérimentaux) : Zendure SolarFlow 3600 Max et 3680 Mix, Marstek Venus E Max et Venus C, Anker Power Dock (Solarbank 2 et 3 en local), EcoFlow STREAM 3000, Hoymiles HiBattery 4020 et Zinvolt Base.
+- **Borne de recharge en direct** (expérimental) : une borne compatible OCPP 1.6 J se relie à TedEnergy sans Home Assistant ni Internet.
+- **Zendure** : commande plus rapide des Hyper 2000 (à l'essai, à activer), et explication affichée quand un appareil ignore une consigne.
+- **Huawei** : le jour, l'onduleur garde la main pour ne pas limiter la production solaire ; TedEnergy commande la batterie la nuit.
+- **Corrections** : les bilans de 7 et 30 jours n'arrêtent plus la régulation pendant leur calcul ; fin des démarrages en boucle au soleil par faible demande et des coupures régulières du cloud Zendure ; la calibration programmée attend son début réel ; « Comparer les onduleurs » s'ouvre du premier coup ; l'aide reconnaît une charge planifiée ; les rapports PDF d'une journée montrent de nouveau leurs courbes ; un appareil tout juste ajouté reste coché.
+- **Heures creuses** : vérifiez qu'elles correspondent à celles de votre facture.
+- **Traductions** anglais, espagnol et allemand complétées ; optimisation générale de la solution.
 
 ## 3.8.5.1
 

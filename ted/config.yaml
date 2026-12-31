@@ -3,7 +3,7 @@
 # Home Assistant télécharge l'image Docker de TED (code compilé, Intel/AMD et
 # ARM64) : ni code ni Dockerfile ici. version = étiquette de l'image.
 name: TedEnergy
-version: "3.8.5.1"
+version: "4.0"
 image: "tedenergy/ted"
 slug: ted
 description: >-
@@ -32,14 +32,20 @@ panel_title: TedEnergy
 # 5004 : port entreprise (console d'entreprise sur un réseau privé), fermé par défaut.
 # 1885 : serveur MQTT intégré (onduleurs Zendure en « Contrôle MQTT »), fermé par défaut
 # (un port déjà pris empêcherait l'application de démarrer) : à ouvrir dans Réseau.
+# 8883 : même serveur, liaison chiffrée des Hyper 2000 passés en MQTT local (essai), fermé par défaut.
+# 8887 : borne de recharge reliée directement (OCPP), fermé par défaut.
 ports:
   5000/tcp: 5001
   5004/tcp: null
   1885/tcp: null
+  8883/tcp: null
+  8887/tcp: null
 ports_description:
   5000/tcp: Interface web directe et application mobile TED
   5004/tcp: Port entreprise (console d'entreprise, réseau privé uniquement)
   1885/tcp: Serveur MQTT intégré (onduleurs Zendure en Contrôle MQTT local)
+  8883/tcp: Serveur MQTT intégré, liaison chiffrée (Hyper 2000 en local, essai)
+  8887/tcp: Borne de recharge reliée directement (OCPP)
 # Données de TED dans addon_configs/<application> (partage Samba, sauvegardes).
 map:
   - addon_config:rw
